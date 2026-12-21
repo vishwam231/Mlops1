@@ -4,6 +4,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import GaussianNB
 from sklearn.metrics import accuracy_score, ConfusionMatrixDisplay
 import matplotlib.pyplot as plt
+import pickle
+import yaml
+
+with open("params.yaml","r") as file:
+    params = yaml.safe_load(file)
 
 df = pd.read_csv("C:/Users/Lenovo/Desktop/Nirma/Sem 6/ML Ops Lab/Practical 1/data/iris.csv")
 
@@ -17,13 +22,16 @@ y = df['NameEncoded']
 X_train, X_test, y_train, y_test = train_test_split(
     X, 
     y, 
-    test_size=0.2, 
-    random_state=42, 
+    test_size=params['hparam']['test_size'], 
+    random_state=params['hparam']['random_state'], 
     stratify=y
 )
 
 gnb = GaussianNB()
 y_pred = gnb.fit(X_train, y_train).predict(X_test)
+
+with open("model/model.pkl", "wb") as model_file:
+    pickle.dump(gnb, model_file)
 
 print(f"Accuracy: {accuracy_score(y_test, y_pred)}")
 
